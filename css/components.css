@@ -162,6 +162,20 @@ select.themed:focus{outline:none;box-shadow:3px 3px 0 var(--ink)}
 .mode-pill{border:2.5px solid var(--ink);border-radius:999px;background:#fff;
   padding:6px 14px;font:800 12.5px 'Manrope',sans-serif;cursor:pointer;color:var(--ink)}
 .mode-pill.on{background:var(--ink);color:#fff}
+.mode-pill .ic{width:13px;height:13px;vertical-align:-2px;margin-right:3px}
+/* Chế độ Nói: trả lời bằng cách nói từ */
+.q-voice{display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px 0 4px}
+.q-voice-mic{width:84px;height:84px;border-radius:50%;border:3px solid var(--ink);background:var(--paper);
+  box-shadow:var(--shadow);display:grid;place-items:center;cursor:pointer;color:var(--ink);transition:transform .1s,box-shadow .1s}
+.q-voice-mic .ic{width:34px;height:34px}
+.q-voice-mic:hover{transform:translate(-1px,-1px)}
+.q-voice-mic:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.q-voice-mic.rec{background:var(--red);color:#fff;animation:tkRec 1.3s ease-in-out infinite}
+.q-voice-lbl{font-weight:800;font-size:13.5px;color:var(--muted);text-align:center}
+.q-voice-lbl.listening,.q-voice-lbl.err{color:var(--red)}
+.q-voice.done{padding:8px 0 2px}
+.q-voice.done .q-voice-lbl{display:inline-flex;align-items:center;gap:6px;color:var(--green,#1b9e5a)}
+.q-voice.done .ic{width:15px;height:15px}
 .phrase-input{display:block;width:100%;max-width:560px;margin:0 auto 14px;border:var(--bd);
   border-radius:12px;padding:13px 15px;font:600 15px/1.4 'JetBrains Mono',monospace;
   background:#fff;box-sizing:border-box}

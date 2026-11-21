@@ -43,6 +43,7 @@ async function recStart(opts, onFinish){
   recAbort();
   const r = { alts: [], segs: [], chunks: [], error: '', srDone: !SRClass, mrDone: false, aborted: false };
   recCur = r;
+  const live = !!opts.untilStop;            // nói đến khi bấm dừng + hiện chữ ngay (như Google Dịch)
   if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ recCur = null; onFinish({ error: 'nomic', alts: [] }); return; }
   try{ r.stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
   catch(e){
@@ -77,8 +78,17 @@ async function recStart(opts, onFinish){
       try{ sr.processLocally = true; }catch(e){}
       try{ if('mode' in sr) sr.mode = 'ondevice-only'; }catch(e){}
     }
-    sr.continuous = !!opts.sentence; sr.interimResults = !!opts.sentence;
+    sr.continuous = !!opts.sentence || live; sr.interimResults = !!opts.sentence || live;
     sr.onresult = e => {
+      if(live){                                // gom chữ đã chốt + chữ tạm, báo ngay để hiển thị, không tự dừng
+        let fin = '', interim = '';
+        for(let i = 0; i < e.results.length; i++){ const res = e.results[i]; res.isFinal ? (fin += res[0].transcript + ' ') : (interim += res[0].transcript + ' '); }
+        r.accNow = (r.accPrev || '') + fin;
+        const txt = (r.accNow + interim).replace(/\s+/g, ' ').trim();
+        r.alts = [{ t: r.accNow.replace(/\s+/g, ' ').trim() || txt, c: 0 }];
+        if(opts.onInterim) try{ opts.onInterim(txt); }catch(e2){}
+        return;
+      }
       if(opts.sentence){                       // câu: ghép các đoạn cuối, tự dừng sau ~2s im lặng
         r.segs = [];
         for(let i = 0; i < e.results.length; i++){
@@ -98,21 +108,28 @@ async function recStart(opts, onFinish){
     };
     sr.onerror = e => {
       if(e.error === 'aborted') return;
+      if(live && e.error === 'no-speech') return;            // im lặng là bình thường, vòng restart sẽ lo
       r.error = ({ 'no-speech': 'nospeech', 'not-allowed': 'denied', 'service-not-allowed': 'service',
                    network: 'network', 'audio-capture': 'nomic', 'language-not-supported': 'service' })[e.error] || 'service';
+      if(live) r.stopReq = true;                             // lỗi thật → ngừng vòng, kết thúc
       if(srUseLocal && r.error === 'service'){ srUseLocal = false; srLocal = 'unavailable'; }   // gói trên máy lỗi → quay về máy chủ
     };
     sr.onend = () => {
+      if(live && !r.stopReq && !r.aborted){                  // Chrome tự dừng nhưng chưa bấm dừng → nói tiếp, giữ chữ
+        r.accPrev = r.accNow || r.accPrev || '';
+        try{ sr.start(); return; }catch(e){}
+      }
       r.srDone = true;
       try{ if(r.mr && r.mr.state !== 'inactive') r.mr.stop(); else r.mrDone = true; }catch(e){ r.mrDone = true; }
       r.finish();
     };
     try{ sr.start(); }catch(e){ r.srDone = true; r.error = 'service'; }
   }
-  r.timer = setTimeout(recStop, (opts.sentence ? 16 : 6) * 1000);
+  r.timer = setTimeout(recStop, (live ? 180 : opts.sentence ? 16 : 6) * 1000);   // nói tự do: trần 3 phút
 }
 function recStop(){
   const r = recCur; if(!r || !r.finish) return;
+  r.stopReq = true;                          // dừng có chủ đích → onend kết thúc (không restart)
   if(r.sr && !r.srDone){ try{ r.sr.stop(); }catch(e){ r.srDone = true; } }
   if(!r.sr || r.srDone){
     try{ if(r.mr && r.mr.state !== 'inactive') r.mr.stop(); else r.mrDone = true; }catch(e){ r.mrDone = true; }

@@ -197,3 +197,44 @@ tbody tr.sel:hover{background:var(--sky)}
 .btn.danger{background:var(--red);color:#fff}
 .bulk-bar .btn{border-color:#fff;box-shadow:none}
 .bulk-bar .btn.ghost{background:transparent;color:#fff}
+
+/* ═══════════════════════════════════════════════════════════
+   TINH CHỈNH GIAO DIỆN TAB LUYỆN GÕ — gọn gàng, phân cấp rõ, chuyên nghiệp
+   (scope trong #tab-quiz để không ảnh hưởng tab khác)
+   ═══════════════════════════════════════════════════════════ */
+#tab-quiz .q-meta{margin-bottom:16px}
+
+/* Thẻ đề bài: nhẹ hơn, cụm điều khiển (loa + sao) gom gọn góc phải */
+#tab-quiz .q-prompt{padding:20px 60px 20px 22px;margin-bottom:16px;min-height:0}
+#tab-quiz .q-prompt.has-speak{padding-right:62px;min-height:92px}
+#tab-quiz .q-prompt .label{letter-spacing:.9px;color:#23284A8C}
+#tab-quiz .q-prompt .meaning{font-size:21px;line-height:1.3;margin-top:5px}
+#tab-quiz .q-prompt .q-speak{top:14px;right:14px}
+#tab-quiz .q-prompt .q-star{top:56px;right:17px;bottom:auto}
+
+/* Chế độ trả lời: segmented control liền khối thay vì 3 pill rời */
+#tab-quiz .mode-pills{width:fit-content;margin:0 auto 16px;gap:3px;padding:4px;
+  border:2px solid var(--ink);border-radius:999px;background:#fff;box-shadow:var(--shadow-sm)}
+#tab-quiz .mode-pill{border:none;box-shadow:none;background:transparent;border-radius:999px;
+  padding:7px 16px;font-weight:800;color:var(--ink);transition:background .12s,color .12s}
+#tab-quiz .mode-pill.on{background:var(--ink);color:#fff}
+#tab-quiz .mode-pill:not(.on):hover{background:var(--lemon)}
+#tab-quiz .mode-pill .ic{margin-right:3px;width:13px;height:13px}
+
+/* Vùng trả lời gọn + khay chứa ký tự/từ như bàn phím */
+#tab-quiz .tiles{margin:2px 0 10px;min-height:54px}
+#tab-quiz .chips{margin:0 auto 14px;padding:11px 12px;max-width:560px;
+  background:#FFFFFF66;border:2px dashed #23284A24;border-radius:14px;min-height:auto}
+#tab-quiz .chips:empty{display:none}
+#tab-quiz .answer-line{margin-bottom:12px}
+
+/* Hàng hành động: "Kiểm tra" là nút chính, còn lại nhẹ nhàng */
+#tab-quiz .quiz-actions{gap:8px;margin-top:16px}
+#tab-quiz .quiz-actions .btn{font-size:13px;padding:9px 15px}
+#tab-quiz .quiz-actions .btn.primary{padding:9px 22px;box-shadow:var(--shadow)}
+
+/* Phản hồi gọn hơn */
+#tab-quiz .feedback{margin-top:16px;font-size:14px}
+
+/* Khoảng cách nhất quán giữa các thẻ bổ sung */
+#tab-quiz .panel + .panel,#tab-quiz .quiz-stage + .panel{margin-top:14px}

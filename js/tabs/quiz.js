@@ -3,6 +3,7 @@ function startQuiz(){
   const pool = quizPool();
   const area = $('#quizArea');
   if(!pool.length){
+    qpOnWord();
     cbOnWord(null);
     const none = !quizGroupAll && quizGroupSet.size === 0;
     area.innerHTML = `<div class="panel"><div class="empty">${I('leaf')}<br>
@@ -11,15 +12,17 @@ function startQuiz(){
   }
   const w = pageTakeWord('qw', pool) || pickWordLimited(pool);   // tải lại trang → giữ từ đang gõ
   if(!w){
+    qpOnWord();
     cbOnWord(null);
     area.innerHTML = `<div class="panel"><div class="empty">${I('leaf')}<br>${t('qAllSkipped')}</div></div>`;
     quiz = null; return;
   }
   lastShownId = w.id;
   preloadWordAudio(w);
+  const savedMode = localStorage.getItem(modeKey(w.kind));
   quiz = { w, mode: w.kind, meaning: pickMeaningPart(w), startAt: now(), hintLevel:0, typed:[], pickedIdx:[],
-           phraseMode: localStorage.getItem(modeKey(w.kind)) === 'type' ? 'type' : 'chips',
-           typedPhrase: '' };           
+           phraseMode: savedMode === 'type' ? 'type' : (savedMode === 'voice' && SRClass) ? 'voice' : 'chips',
+           typedPhrase: '' };
   if(w.kind === 'đơn'){
     const letters = w.word.toLowerCase().split('');
     quiz.shuffled = shuffle(letters.map((ch,i)=>({ch,i})).filter(x=>x.ch!==' '));
@@ -28,6 +31,7 @@ function startQuiz(){
     quiz.shuffled = shuffle(ws.map((t,i)=>({t,i})));
   }
   renderQuiz();
+  qpOnWord();
   cbOnWord(w);                                     // ẩn cụm ghép của từ trước + chuẩn bị sẵn cho từ này
 }
 
@@ -41,6 +45,8 @@ const normPhrase = t => t.toLowerCase().replace(/[.,!?;:"""'’]/g, ' ').replace
 
 function renderQuiz(){
   const {w} = quiz;
+  const qpEl = $('#qPronounce'), stage = $('#tab-quiz .quiz-stage');   // chế độ Nói dời thẻ điểm vào trong → trả về chỗ gốc trước khi vẽ lại
+  if(qpEl && stage && qpEl.previousElementSibling !== stage) stage.after(qpEl);
   let hint = '';
   if(quiz.hintLevel >= 1){
     hint = `<div class="hintline">${I('bulb')} ${w.kind==='đơn'
@@ -52,13 +58,15 @@ function renderQuiz(){
     const full = w.word.trim();
     hint += `<div class="hintline">${I('bulb')} ${t('qHintHalf', esc(full.slice(0, Math.ceil(full.length/2))), full.length)}</div>`;
   }
-  const typeMode = quiz.phraseMode === 'type';
+  const typeMode = quiz.phraseMode === 'type', voiceMode = quiz.phraseMode === 'voice';
   const spk = quizSpeakerOn();
   const promptHtml = `
     <div class="q-prompt ${spk?'has-speak':''}">
       <button class="star-btn q-star ${w.saved?'on':''}" id="qStar" title="${t('saveToLearning')}" aria-pressed="${!!w.saved}">${I('star')}</button>
       ${spk ? `<button class="speak-btn q-speak" id="qSpeak" title="${t('listenTitle')}">${I('sound')}</button>` : ''}
-      <div class="label">${t(w.kind==='đơn' ? (typeMode?'qLabelSingleType':'qLabelSingle') : (typeMode?'qLabelPhraseType':'qLabelPhrase'))}</div>
+      <div class="label">${t(w.kind==='đơn'
+        ? (voiceMode?'qLabelSingleVoice':typeMode?'qLabelSingleType':'qLabelSingle')
+        : (voiceMode?'qLabelPhraseVoice':typeMode?'qLabelPhraseType':'qLabelPhrase'))}</div>
       <div class="meaning">${esc(quiz.meaning)} ${w.pos?`<span class="pos-tag">${esc(w.pos)}</span>`:''}</div>
       ${w.kind==='cụm' && w.sentence && w.sentence.toLowerCase()!==w.word.toLowerCase()
         ? `<div class="hintline">${t('qExample')} <span class="mono">${esc(w.sentence)}</span></div>` : ''}
@@ -70,8 +78,19 @@ function renderQuiz(){
       <div class="mode-pills">
         <button class="mode-pill ${quiz.phraseMode==='chips'?'on':''}" data-pm="chips">${w.kind==='đơn'?t('qModeAlpha'):t('qModeChips')}</button>
         <button class="mode-pill ${quiz.phraseMode==='type'?'on':''}" data-pm="type">${t('qModeType')}</button>
+        ${SRClass ? `<button class="mode-pill ${voiceMode?'on':''}" data-pm="voice">${I('mic')}${t('qModeVoice')}</button>` : ''}
       </div>`;
-  if(typeMode){
+  if(voiceMode){
+    bodyHtml = pills + (quiz.graded
+      ? `<div class="q-voice done"><div class="q-voice-lbl">${I('check')} ${t('qVoiceDone')}</div></div>`
+      : `
+      <div class="q-voice ${quiz.vPhase==='rec'?'rec':''}">
+        <button class="q-voice-mic ${quiz.vPhase==='rec'?'rec':''}" id="qVoiceMic" type="button"
+          title="${quiz.vPhase==='rec'?esc(t('tkPrStop')):esc(t('tkPrRecord'))}" aria-label="${quiz.vPhase==='rec'?t('tkPrStop'):t('tkPrRecord')}">${quiz.vPhase==='rec'?I('stop'):I('mic')}</button>
+        <div class="q-voice-lbl ${quiz.vPhase==='rec'?'listening':''} ${quiz.vErr?'err':''}">${
+          quiz.vErr ? t('tkPrErr_'+quiz.vErr) : quiz.vPhase==='rec' ? t('qVoiceListening') : t('qVoiceHint')}</div>
+      </div>`);
+  }else if(typeMode){
     bodyHtml = pills + `
         <input class="phrase-input" id="phraseInput" autocomplete="off" spellcheck="false"
           placeholder="${esc(t(w.kind==='đơn'?'qWordPh':'qPhrasePh'))}"
@@ -98,7 +117,7 @@ function renderQuiz(){
     ${bodyHtml}
     <div class="quiz-actions">
       <button class="btn lemon" id="btnHint" ${quiz.hintLevel>=2?'disabled':''}>${I('bulb')}${t('qHintBtn')}${quiz.hintLevel?` (${quiz.hintLevel}/2)`:''}</button>
-      <button class="btn primary" id="btnCheck">${I('check')}${t('qCheckBtn')}</button>
+      ${voiceMode ? '' : `<button class="btn primary" id="btnCheck">${I('check')}${t('qCheckBtn')}</button>`}
       <button class="btn ghost" id="btnSkip">${t('qSkipBtn')} ${I('next')}</button>
       <button class="btn sky ${isLimitedToday(w)?'limit-on':''}" id="btnLimit" title="${esc(t('qLimitTitle'))}" aria-pressed="${isLimitedToday(w)}">${I('clock')}${t(isLimitedToday(w)?'qLimitedBtn':'qLimitBtn')}</button>
     </div>
@@ -125,14 +144,18 @@ function renderQuiz(){
     b.blur(); refocus();
   });
 
-  $('#btnCheck').addEventListener('click', checkQuiz);
-  $('#btnSkip').addEventListener('click', ()=>{ applyGrade(quiz.w, 0); startQuiz(); });
+  const chkBtn = $('#btnCheck');
+  if(chkBtn) chkBtn.addEventListener('click', checkQuiz);
+  $('#btnSkip').addEventListener('click', ()=>{ recAbort(); applyGrade(quiz.w, 0); startQuiz(); });
   $('#btnHint').addEventListener('click', ()=>{ if(quiz.hintLevel < 2){ quiz.hintLevel++; renderQuiz(); } });
+  const vMic = $('#qVoiceMic');
+  if(vMic) vMic.addEventListener('click', ()=>{ quiz.vPhase === 'rec' ? recStop() : qVoiceRec(); });
   $$('#quizArea .mode-pill').forEach(p => p.addEventListener('click', () => {
     if(quiz.graded || quiz.phraseMode === p.dataset.pm) return;
+    recAbort();                                                        // đang ghi âm chế độ Nói → ngắt
     quiz.phraseMode = p.dataset.pm;
     try{ localStorage.setItem(modeKey(quiz.w.kind), quiz.phraseMode); }catch(e){}
-    quiz.pickedIdx = []; quiz.typed = []; quiz.typedPhrase = '';        // đổi chế độ → làm lại từ đầu, giữ đồng hồ
+    quiz.pickedIdx = []; quiz.typed = []; quiz.typedPhrase = ''; quiz.vPhase = 'idle'; quiz.vErr = '';   // đổi chế độ → làm lại từ đầu, giữ đồng hồ
     renderQuiz();
   }));
   const pIn = $('#phraseInput');
@@ -165,9 +188,32 @@ function renderQuiz(){
   });
 }
 
+/* Chế độ Nói: bấm mic → nói từ → nhận giọng, đúng nếu nghe ra đúng từ (hoặc phát âm sát) */
+function qVoiceRec(){
+  if(!quiz || quiz.graded || quiz.vPhase === 'rec') return;
+  const w = quiz.w, sent = /\s/.test((w.word||'').trim());
+  stopSpeech();
+  quiz.vPhase = 'rec'; quiz.vErr = '';
+  renderQuiz();
+  recStart({ sentence: sent }, res => {
+    if(!quiz || quiz.w !== w || quiz.graded) return;
+    quiz.vPhase = 'idle';
+    if(!res.alts || !res.alts.length){ quiz.vErr = res.error || 'nospeech'; renderQuiz(); return; }
+    try{ localStorage.setItem('soTuMicOK', '1'); }catch(e){}
+    const heard = res.alts.map(a => a.t);
+    const r = sent ? scoreSentence(w.word, res.alts) : scoreWord(w.word, res.alts);
+    quiz.voiceAns = (res.alts[0] && res.alts[0].t) || r.heard || '';
+    quiz.voiceCorrect = heard.some(h => findTarget(h, w.word).length > 0) || r.score >= 85;   // nghe ra đúng từ, hoặc phát âm rất sát
+    quiz.voiceResult = r; quiz.voiceUrl = res.url || '';     // giữ điểm + bản ghi để nghe lại / xem điểm ở box dưới
+    checkQuiz();
+    const vb = $('#tab-quiz .q-voice');                       // checkQuiz không vẽ lại thân → bỏ trạng thái "đang nghe"
+    if(vb){ vb.className = 'q-voice done'; vb.innerHTML = `<div class="q-voice-lbl">${I('check')} ${t('qVoiceDone')}</div>`; }
+  });
+}
+
 /* Tự động kiểm tra khi hoàn tất chữ cái / từ cuối cùng */
 function autoCheck(fromTyping){
-  if(!quiz || quiz.graded) return;
+  if(!quiz || quiz.graded || quiz.phraseMode === 'voice') return;
   if(quiz.phraseMode === 'type'){
     if(fromTyping) checkQuiz();
   }else if(quiz.mode === 'đơn'){
@@ -201,7 +247,7 @@ document.addEventListener('keydown', e=>{
     if(e.key === 'Enter' && !e.repeat){ e.preventDefault(); stopSpeech(); startQuiz(); }
     return;
   }
-  if(quiz.mode !== 'đơn' || quiz.phraseMode === 'type') return;
+  if(quiz.mode !== 'đơn' || quiz.phraseMode === 'type' || quiz.phraseMode === 'voice') return;
   if(e.key === 'Enter'){ checkQuiz(); return; }
   if(e.key === 'Backspace'){
     quiz.typed.pop(); quiz.pickedIdx.pop(); renderQuiz(); return;
@@ -265,7 +311,10 @@ function checkQuiz(){
   const {w} = quiz;
   const timeMs = now() - quiz.startAt;
   let userAns, correct;
-  if(w.kind === 'đơn' && quiz.phraseMode !== 'type'){
+  if(quiz.phraseMode === 'voice'){
+    userAns = quiz.voiceAns || '';
+    correct = !!quiz.voiceCorrect;
+  }else if(w.kind === 'đơn' && quiz.phraseMode !== 'type'){
     userAns = quiz.typed.join('');
     correct = userAns === w.word.toLowerCase().replace(/ /g,'');
   }else if(quiz.phraseMode === 'type'){
@@ -306,6 +355,11 @@ function checkQuiz(){
   }
   qNoteWire(w);
   updateStreakUI(prevStreak, shielded);
+  qpShow(w, quiz.phraseMode === 'voice' ? { result: quiz.voiceResult, url: quiz.voiceUrl } : null);   // trả lời bằng Nói → mồi sẵn điểm + bản ghi để nghe lại (js/features/quiz-pronounce.js)
+  if(quiz.phraseMode === 'voice'){                 // chế độ Nói: dời thẻ điểm lên TRƯỚC box feedback; sau feedback chỉ còn free-talk
+    const qpEl = $('#qPronounce'), fbEl = $('#quizFb');
+    if(qpEl && fbEl && fbEl.parentElement) fbEl.parentElement.insertBefore(qpEl, fbEl);
+  }
   cbShow(w);                                       // từ đơn → bảng cụm ghép với từ trong sổ (js/features/typing-combos.js)
 }
 $('#quizSavedOnly').addEventListener('change', startQuiz);

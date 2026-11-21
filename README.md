@@ -9,7 +9,7 @@
 - **Nhiệm vụ hằng ngày (Tasks):** Focus, Phát âm, Nghe & chính tả, Điền từ vào câu và Viết đoạn văn. Có 3 chế độ: Quick, Standard và Deep. Làm theo thứ tự tuỳ thích.
 - **Focus & Vườn hoa:** mỗi phiên Focus được thêm 1 bông hoa; hoàn thành đủ 5 nhiệm vụ được thêm 2 bông nhỏ.
 - **Notes:** sổ từ vựng có ví dụ, bộ lọc nhiều lựa chọn và xoá hàng loạt.
-- **Flashcard & Typing:** ôn từ theo thẻ hoặc gõ đáp án, có đọc phát âm.
+- **Flashcard & Typing:** ôn từ theo thẻ hoặc trả lời ở tab Luyện gõ (ghép chữ, gõ bàn phím hoặc **nói** — nhận giọng chấm điểm). Sau khi trả lời có thẻ **Luyện phát âm** (nghe mẫu + tự đọc chấm điểm, nghe lại) và **Nói tự do** (nói câu có dùng từ, chữ hiện ngay).
 - **Dịch nhanh:** nút dịch ở góc dưới bên phải, tách riêng nghĩa chính và nghĩa phụ.
 - **Song ngữ:** giao diện có cả tiếng Việt và tiếng Anh.
 - **Đồng bộ đám mây (tuỳ chọn):** dữ liệu từng người dùng được lưu qua Firebase Realtime Database.

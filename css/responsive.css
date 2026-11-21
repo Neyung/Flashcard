@@ -436,3 +436,9 @@ td.c-lv,td.c-act{white-space:nowrap}
 }
 @media (max-width:640px){ .head-nums .chip{flex:1 1 auto;padding:6px 7px} }
 #fcNext{scroll-margin-bottom:calc(var(--nav-h) + 14px)}
+
+/* Header desktop/tablet (≥761px): số liệu (từ / đang học / đến hạn) canh trái, phần điều khiển canh phải */
+@media (min-width:761px){
+  .head-stats{margin-left:0;flex:1 1 auto;align-items:center}
+  .head-nums{display:flex;gap:10px;margin-right:auto}
+}

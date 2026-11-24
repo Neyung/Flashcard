@@ -21,7 +21,7 @@ function startQuiz(){
   preloadWordAudio(w);
   const savedMode = localStorage.getItem(modeKey(w.kind));
   quiz = { w, mode: w.kind, meaning: pickMeaningPart(w), startAt: now(), hintLevel:0, typed:[], pickedIdx:[],
-           phraseMode: savedMode === 'type' ? 'type' : (savedMode === 'voice' && SRClass) ? 'voice' : 'chips',
+           phraseMode: savedMode === 'type' ? 'type' : savedMode === 'listen' ? 'listen' : (savedMode === 'voice' && SRClass) ? 'voice' : 'chips',
            typedPhrase: '' };
   if(w.kind === 'đơn'){
     const letters = w.word.toLowerCase().split('');
@@ -58,18 +58,23 @@ function renderQuiz(){
     const full = w.word.trim();
     hint += `<div class="hintline">${I('bulb')} ${t('qHintHalf', esc(full.slice(0, Math.ceil(full.length/2))), full.length)}</div>`;
   }
-  const typeMode = quiz.phraseMode === 'type', voiceMode = quiz.phraseMode === 'voice';
+  const typeMode = quiz.phraseMode === 'type', voiceMode = quiz.phraseMode === 'voice', listenMode = quiz.phraseMode === 'listen';
   const spk = quizSpeakerOn();
   const promptHtml = `
-    <div class="q-prompt ${spk?'has-speak':''}">
+    <div class="q-prompt ${spk&&!listenMode?'has-speak':''} ${listenMode?'q-listen':''}">
       <button class="star-btn q-star ${w.saved?'on':''}" id="qStar" title="${t('saveToLearning')}" aria-pressed="${!!w.saved}">${I('star')}</button>
-      ${spk ? `<button class="speak-btn q-speak" id="qSpeak" title="${t('listenTitle')}">${I('sound')}</button>` : ''}
+      ${spk&&!listenMode ? `<button class="speak-btn q-speak" id="qSpeak" title="${t('listenTitle')}">${I('sound')}</button>` : ''}
       <div class="label">${t(w.kind==='đơn'
-        ? (voiceMode?'qLabelSingleVoice':typeMode?'qLabelSingleType':'qLabelSingle')
-        : (voiceMode?'qLabelPhraseVoice':typeMode?'qLabelPhraseType':'qLabelPhrase'))}</div>
-      <div class="meaning">${esc(quiz.meaning)} ${w.pos?`<span class="pos-tag">${esc(w.pos)}</span>`:''}</div>
+        ? (voiceMode?'qLabelSingleVoice':listenMode?'qLabelSingleListen':typeMode?'qLabelSingleType':'qLabelSingle')
+        : (voiceMode?'qLabelPhraseVoice':listenMode?'qLabelPhraseListen':typeMode?'qLabelPhraseType':'qLabelPhrase'))}</div>
+      ${listenMode
+        ? `<div class="q-listen-ctl">
+        <button class="q-listen-btn ${quiz.listenPlaying?'playing':''}" id="qListenPlay" type="button" title="${esc(t('qListenReplay'))}" aria-label="${esc(t('qListenReplay'))}">${I(quiz.listenPlaying?'pause':'play')}</button>
+        <div class="q-speed" id="qSpeed" role="group" aria-label="${esc(t('qSpeedLbl'))}">${[0.5,0.75,1].map(r=>`<button type="button" data-rate="${r}" class="${speakRate===r?'on':''}">${r===1?'1.0x':r+'x'}</button>`).join('')}</div>
+      </div>`
+        : `<div class="meaning">${esc(quiz.meaning)} ${w.pos?`<span class="pos-tag">${esc(w.pos)}</span>`:''}</div>
       ${w.kind==='cụm' && w.sentence && w.sentence.toLowerCase()!==w.word.toLowerCase()
-        ? `<div class="hintline">${t('qExample')} <span class="mono">${esc(w.sentence)}</span></div>` : ''}
+        ? `<div class="hintline">${t('qExample')} <span class="mono">${esc(w.sentence)}</span></div>` : ''}`}
       ${hint}
     </div>`;
 
@@ -78,6 +83,7 @@ function renderQuiz(){
       <div class="mode-pills">
         <button class="mode-pill ${quiz.phraseMode==='chips'?'on':''}" data-pm="chips">${w.kind==='đơn'?t('qModeAlpha'):t('qModeChips')}</button>
         <button class="mode-pill ${quiz.phraseMode==='type'?'on':''}" data-pm="type">${t('qModeType')}</button>
+        <button class="mode-pill ${listenMode?'on':''}" data-pm="listen">${I('sound')}${t('qModeListen')}</button>
         ${SRClass ? `<button class="mode-pill ${voiceMode?'on':''}" data-pm="voice">${I('mic')}${t('qModeVoice')}</button>` : ''}
       </div>`;
   if(voiceMode){
@@ -90,10 +96,10 @@ function renderQuiz(){
         <div class="q-voice-lbl ${quiz.vPhase==='rec'?'listening':''} ${quiz.vErr?'err':''}">${
           quiz.vErr ? t('tkPrErr_'+quiz.vErr) : quiz.vPhase==='rec' ? t('qVoiceListening') : t('qVoiceHint')}</div>
       </div>`);
-  }else if(typeMode){
+  }else if(typeMode || listenMode){
     bodyHtml = pills + `
         <input class="phrase-input" id="phraseInput" autocomplete="off" spellcheck="false"
-          placeholder="${esc(t(w.kind==='đơn'?'qWordPh':'qPhrasePh'))}"
+          placeholder="${esc(t(listenMode?'qListenPh':w.kind==='đơn'?'qWordPh':'qPhrasePh'))}"
           value="${esc(quiz.typedPhrase)}">`;
   }else if(w.kind === 'đơn'){
     bodyHtml = pills + `
@@ -126,6 +132,18 @@ function renderQuiz(){
   const refocus = () => { const pi = $('#phraseInput'); if(pi && !quiz.graded) pi.focus(); };
   const spBtn = $('#qSpeak');
   if(spBtn) spBtn.addEventListener('click', e => { speakWord(quiz.w); e.currentTarget.blur(); refocus(); });
+  const lpBtn = $('#qListenPlay');                      // chế độ Nghe: nút play/pause + tự phát lần đầu
+  if(lpBtn){
+    lpBtn.addEventListener('click', e => { qListenToggle(); e.currentTarget.blur(); refocus(); });
+    if(!quiz.graded && !quiz.listenPlayed){ quiz.listenPlayed = true; qListenPlay(); }
+  }
+  const spdEl = $('#qSpeed');                           // chọn tốc độ 0.5x / 0.75x / 1.0x rồi nghe lại ngay
+  if(spdEl) spdEl.addEventListener('click', e => {
+    const b = e.target.closest('[data-rate]'); if(!b) return;
+    setSpeakRate(parseFloat(b.dataset.rate));
+    spdEl.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    qListenPlay(); b.blur(); refocus();
+  });
   $('#qStar').addEventListener('click', e => {
     const sw = quiz.w, b = e.currentTarget;
     sw.saved = !sw.saved; save(); renderStats();
@@ -152,10 +170,10 @@ function renderQuiz(){
   if(vMic) vMic.addEventListener('click', ()=>{ quiz.vPhase === 'rec' ? recStop() : qVoiceRec(); });
   $$('#quizArea .mode-pill').forEach(p => p.addEventListener('click', () => {
     if(quiz.graded || quiz.phraseMode === p.dataset.pm) return;
-    recAbort();                                                        // đang ghi âm chế độ Nói → ngắt
+    recAbort(); stopSpeech(); quiz.listenPlaying = false;              // đổi chế độ → ngắt ghi âm / audio đang phát
     quiz.phraseMode = p.dataset.pm;
     try{ localStorage.setItem(modeKey(quiz.w.kind), quiz.phraseMode); }catch(e){}
-    quiz.pickedIdx = []; quiz.typed = []; quiz.typedPhrase = ''; quiz.vPhase = 'idle'; quiz.vErr = '';   // đổi chế độ → làm lại từ đầu, giữ đồng hồ
+    quiz.pickedIdx = []; quiz.typed = []; quiz.typedPhrase = ''; quiz.vPhase = 'idle'; quiz.vErr = ''; quiz.listenPlayed = false;   // đổi chế độ → làm lại từ đầu, giữ đồng hồ
     renderQuiz();
   }));
   const pIn = $('#phraseInput');
@@ -188,6 +206,20 @@ function renderQuiz(){
   });
 }
 
+/* Chế độ Nghe: nút play/pause — đang đọc thì bấm để dừng (icon ❚❚ → ▶) */
+function qListenIcon(){ const b = $('#qListenPlay'); if(!b) return; const on = !!(quiz && quiz.listenPlaying); b.classList.toggle('playing', on); b.innerHTML = I(on ? 'pause' : 'play'); }
+function qListenPlay(){
+  if(!quiz) return;
+  const w = quiz.w, tok = (quiz.listenTok = (quiz.listenTok || 0) + 1);
+  quiz.listenPlaying = true; qListenIcon();
+  speakWord(w).then(() => { if(quiz && quiz.listenTok === tok){ quiz.listenPlaying = false; qListenIcon(); } });
+}
+function qListenToggle(){
+  if(!quiz) return;
+  if(quiz.listenPlaying){ quiz.listenTok = (quiz.listenTok || 0) + 1; stopSpeech(); quiz.listenPlaying = false; qListenIcon(); }
+  else qListenPlay();
+}
+
 /* Chế độ Nói: bấm mic → nói từ → nhận giọng, đúng nếu nghe ra đúng từ (hoặc phát âm sát) */
 function qVoiceRec(){
   if(!quiz || quiz.graded || quiz.vPhase === 'rec') return;
@@ -214,7 +246,7 @@ function qVoiceRec(){
 /* Tự động kiểm tra khi hoàn tất chữ cái / từ cuối cùng */
 function autoCheck(fromTyping){
   if(!quiz || quiz.graded || quiz.phraseMode === 'voice') return;
-  if(quiz.phraseMode === 'type'){
+  if(quiz.phraseMode === 'type' || quiz.phraseMode === 'listen'){
     if(fromTyping) checkQuiz();
   }else if(quiz.mode === 'đơn'){
     const maxLen = quiz.w.word.replace(/ /g,'').length;
@@ -247,7 +279,7 @@ document.addEventListener('keydown', e=>{
     if(e.key === 'Enter' && !e.repeat){ e.preventDefault(); stopSpeech(); startQuiz(); }
     return;
   }
-  if(quiz.mode !== 'đơn' || quiz.phraseMode === 'type' || quiz.phraseMode === 'voice') return;
+  if(quiz.mode !== 'đơn' || quiz.phraseMode === 'type' || quiz.phraseMode === 'voice' || quiz.phraseMode === 'listen') return;
   if(e.key === 'Enter'){ checkQuiz(); return; }
   if(e.key === 'Backspace'){
     quiz.typed.pop(); quiz.pickedIdx.pop(); renderQuiz(); return;
@@ -317,7 +349,7 @@ function checkQuiz(){
   }else if(w.kind === 'đơn' && quiz.phraseMode !== 'type'){
     userAns = quiz.typed.join('');
     correct = userAns === w.word.toLowerCase().replace(/ /g,'');
-  }else if(quiz.phraseMode === 'type'){
+  }else if(quiz.phraseMode === 'type' || quiz.phraseMode === 'listen'){
     const pIn = $('#phraseInput');
     userAns = pIn ? pIn.value : quiz.typedPhrase;
     correct = normPhrase(userAns) === normPhrase(w.word);

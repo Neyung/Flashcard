@@ -80,6 +80,9 @@ async function fetchPhonetics(w){
 /* Đọc to: ưu tiên audio từ điển; không có thì dùng giọng đọc trình duyệt.
    speakWord/playAudio/speakTTS đều trả về Promise — resolve khi ĐỌC XONG
    (hoặc lỗi / quá 8s) để nơi gọi có thể chờ. */
+/* Tốc độ phát âm chung (0.5x / 0.75x / 1.0x) — dùng cho cả audio từ điển lẫn giọng đọc trình duyệt. */
+let speakRate = (() => { try{ const r = parseFloat(localStorage.getItem('soTuSpeakRate')); return r >= 0.25 && r <= 2 ? r : 1; }catch(e){ return 1; } })();
+function setSpeakRate(r){ speakRate = r; try{ localStorage.setItem('soTuSpeakRate', String(r)); }catch(e){} }
 const audioCache = new Map();
 const badAudio = new Set();            // link audio lỗi/treo trong phiên → bỏ qua, dùng TTS
 let cancelSpeech = null;
@@ -129,7 +132,7 @@ function playAudio(url, fallbackText){
     cancelSpeech = end;
     guard = setTimeout(() => end(), 8000);
     startGuard = setTimeout(fallback, 1500);
-    try{ a.currentTime = 0; }catch(e){}
+    try{ a.currentTime = 0; a.playbackRate = speakRate; }catch(e){}
     a.play().catch(() => { if(!done) fallback(); });
   });
 }
@@ -181,7 +184,7 @@ function speakTTS(text){
       if(!('speechSynthesis' in window)){ toast(t('speakUnsupported')); return resolve(); }
       stopSpeech();
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'en-US'; u.rate = 0.92;
+      u.lang = 'en-US'; u.rate = Math.max(0.1, 0.92 * speakRate);
       const v = pickVoice(); if(v) u.voice = v;
       let done = false, guard;
       const end = () => {

@@ -238,3 +238,26 @@ tbody tr.sel:hover{background:var(--sky)}
 
 /* Khoảng cách nhất quán giữa các thẻ bổ sung */
 #tab-quiz .panel + .panel,#tab-quiz .quiz-stage + .panel{margin-top:14px}
+
+/* Chế độ Nghe: nút phát âm thay cho phần nghĩa; thanh chọn chế độ cuộn ngang khi chật */
+#tab-quiz .q-prompt.q-listen{min-height:0;text-align:center}
+#tab-quiz .q-prompt.q-listen .label{padding-right:28px}   /* chừa chỗ cho sao góc phải, vẫn cân giữa */
+/* Nút play/pause dạng icon tròn, thanh tốc độ nằm ngay DƯỚI */
+#tab-quiz .q-listen-ctl{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:12px}
+#tab-quiz .q-listen-btn{width:64px;height:64px;border-radius:50%;border:var(--bd);background:#fff;box-shadow:var(--shadow);
+  display:grid;place-items:center;cursor:pointer;color:var(--ink);transition:transform .1s,box-shadow .1s}
+#tab-quiz .q-listen-btn .ic{width:28px;height:28px}
+#tab-quiz .q-listen-btn:hover{transform:translate(-1px,-1px)}
+#tab-quiz .q-listen-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+#tab-quiz .q-listen-btn.playing{background:var(--red);color:#fff;animation:tkRec 1.3s ease-in-out infinite}
+#tab-quiz .mode-pills{max-width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+#tab-quiz .mode-pills::-webkit-scrollbar{display:none}
+#tab-quiz .mode-pill{white-space:nowrap;flex:none}
+
+/* Chế độ Nghe: chọn tốc độ phát 0.5x / 0.75x / 1.0x (dưới nút play) */
+#tab-quiz .q-speed{display:inline-flex;gap:3px;margin:0 auto;padding:3px;
+  border:2px solid var(--ink);border-radius:999px;background:#fff;box-shadow:var(--shadow-sm)}
+#tab-quiz .q-speed button{border:none;background:transparent;border-radius:999px;cursor:pointer;
+  padding:5px 13px;font:800 12px 'JetBrains Mono',monospace;color:var(--ink);transition:background .12s,color .12s}
+#tab-quiz .q-speed button.on{background:var(--ink);color:#fff}
+#tab-quiz .q-speed button:not(.on):hover{background:var(--lemon)}

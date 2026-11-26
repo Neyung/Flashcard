@@ -49,6 +49,7 @@ const I18N_EN = {
   qModeChips:'Arrange words', qModeType:'Type', qModeAlpha:'Alphabet', qModeVoice:'Speak', qModeListen:'Listen',
   qLabelSingleListen:'Listen, then type the word…', qLabelPhraseListen:'Listen, then type the phrase/sentence…', qListenReplay:'Play again', qListenPh:'Type what you hear…', qSpeedLbl:'Playback speed',
   qVoiceHint:'Tap the mic and say the English word', qVoiceListening:'Listening… tap to stop', qVoiceDone:'Answered by voice — see the score below',
+  qVoiceAnsLbl:'Answer:', qVoiceNoScore:"(Speak mode doesn't affect your accuracy)",
   qLabelSingleVoice:'Say the word meaning…', qLabelPhraseVoice:'Say the phrase/sentence meaning…',
   qWordPh:'Type the whole word then press Enter — auto-checks once long enough',
   qLabelSingleType:'Type the word meaning…', qLabelPhraseType:'Type the phrase/sentence meaning…',

@@ -364,6 +364,20 @@ function checkQuiz(){
   const fb = $('#quizFb');
   const prevStreak = quizStreak;
   let shielded = false;
+  if(quiz.phraseMode === 'voice'){
+    // Chế độ Nói: KHÔNG tính đúng/sai, KHÔNG đổi tỉ lệ chính xác / SRS / chuỗi (nói dễ sai) — chỉ hiện đáp án
+    fb.className = 'feedback show voice-note';
+    fb.innerHTML = `${I('mic')} ${t('qVoiceAnsLbl')} <span class="ans">${esc(w.word)}</span>
+      ${w.sentence?` — <span class="mono">${esc(w.sentence)}</span>`:''}
+      <span class="muted">${t('qVoiceNoScore')}</span>
+      ${qNoteHtml(w)}${qNextBtn()}`;
+    qNoteWire(w);
+    qpShow(w, { result: quiz.voiceResult, url: quiz.voiceUrl });
+    const qpEl = $('#qPronounce'), fbEl = $('#quizFb');
+    if(qpEl && fbEl && fbEl.parentElement) fbEl.parentElement.insertBefore(qpEl, fbEl);   // thẻ điểm lên trước feedback; free-talk ở dưới
+    cbShow(w);
+    return;
+  }
   if(correct){
     quizStreak++;
     applyGrade(w, quiz.hintLevel ? 1 : 2, timeMs, charCount, quiz.hintLevel);    
@@ -387,11 +401,7 @@ function checkQuiz(){
   }
   qNoteWire(w);
   updateStreakUI(prevStreak, shielded);
-  qpShow(w, quiz.phraseMode === 'voice' ? { result: quiz.voiceResult, url: quiz.voiceUrl } : null);   // trả lời bằng Nói → mồi sẵn điểm + bản ghi để nghe lại (js/features/quiz-pronounce.js)
-  if(quiz.phraseMode === 'voice'){                 // chế độ Nói: dời thẻ điểm lên TRƯỚC box feedback; sau feedback chỉ còn free-talk
-    const qpEl = $('#qPronounce'), fbEl = $('#quizFb');
-    if(qpEl && fbEl && fbEl.parentElement) fbEl.parentElement.insertBefore(qpEl, fbEl);
-  }
+  qpShow(w);                                       // box luyện phát âm + nói tự do sau khi trả lời (js/features/quiz-pronounce.js)
   cbShow(w);                                       // từ đơn → bảng cụm ghép với từ trong sổ (js/features/typing-combos.js)
 }
 $('#quizSavedOnly').addEventListener('change', startQuiz);

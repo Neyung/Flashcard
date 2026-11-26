@@ -49,6 +49,7 @@ const I18N_VI = {
   qModeChips:'Ghép từ', qModeType:'Gõ bàn phím', qModeAlpha:'Chữ cái', qModeVoice:'Nói', qModeListen:'Nghe',
   qLabelSingleListen:'Nghe rồi gõ lại từ…', qLabelPhraseListen:'Nghe rồi gõ lại cụm/câu…', qListenReplay:'Nghe lại', qListenPh:'Gõ từ bạn nghe được…', qSpeedLbl:'Tốc độ phát',
   qVoiceHint:'Nhấn mic rồi nói từ tiếng Anh', qVoiceListening:'Đang nghe… nhấn để dừng', qVoiceDone:'Đã trả lời bằng giọng — xem điểm bên dưới',
+  qVoiceAnsLbl:'Đáp án:', qVoiceNoScore:'(chế độ Nói không tính vào tỉ lệ chính xác)',
   qLabelSingleVoice:'Nói từ có nghĩa là…', qLabelPhraseVoice:'Nói cụm/câu có nghĩa là…',
   qWordPh:'Gõ cả từ rồi nhấn Enter — tự kiểm tra khi đủ chữ',
   qLabelSingleType:'Gõ từ có nghĩa là…', qLabelPhraseType:'Gõ cụm/câu có nghĩa là…',

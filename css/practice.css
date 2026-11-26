@@ -261,3 +261,6 @@ tbody tr.sel:hover{background:var(--sky)}
   padding:5px 13px;font:800 12px 'JetBrains Mono',monospace;color:var(--ink);transition:background .12s,color .12s}
 #tab-quiz .q-speed button.on{background:var(--ink);color:#fff}
 #tab-quiz .q-speed button:not(.on):hover{background:var(--lemon)}
+
+/* Chế độ Nói: feedback trung tính (không tính đúng/sai vào tỉ lệ) */
+#tab-quiz .feedback.voice-note{background:var(--sky)}

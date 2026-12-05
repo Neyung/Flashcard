@@ -76,7 +76,7 @@ $('#quizGroupMenu').addEventListener('change', e => {
 
 function quizBase(){
   const savedOnly = $('#quizSavedOnly').checked;
-  return words.filter(w => (!savedOnly || w.saved) && quizGroupOk(w));
+  return words.filter(w => !isSpeakingWord(w) && (!savedOnly || w.saved) && quizGroupOk(w));   // mục Luyện nói chỉ ở tab Luyện nói
 }
 const quizLevel = makeLevelFilter({ base: quizBase, onChange: () => startQuiz(), tag: () => $('#quizGroupLv') });
 function quizPool(){ quizLevel.paint(); return quizBase().filter(quizLevel.ok); }

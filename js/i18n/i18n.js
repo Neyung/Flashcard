@@ -15,6 +15,8 @@ const I18N_BINDINGS = [
   ['nPosLbl','text','nPosLbl'], ['nMeaningLbl','text','nMeaningLbl'], ['nKindLbl','text','nKindLbl'],
   ['nKindSingle','text','nKindSingle'], ['nKindPhrase','text','nKindPhrase'],
   ['nSentenceLbl','text','nSentenceLbl'], ['nNoteLbl','text','nNoteLbl'], ['fNote','placeholder','nNotePh'],
+  ['nModeVocab','text','nModeVocab'], ['nModeSpeak','text','nModeSpeak'], ['nSpkTypeLbl','text','nSpkTypeLbl'],
+  ['nSpkSay','text','nSpkSay'], ['nSpkTopic','text','nSpkTopic'], ['nOutlineLbl','text','nOutlineLbl'], ['nSecLbl','text','nSecLbl'], ['fOutline','placeholder','nOutlinePh'],
   ['nAddBtn','text','nAddBtn'], ['nClearBtn','text','nClearBtn'], ['nListTitle','text','nListTitle'], ['search','placeholder','nSearchPh'],
   ['groupFilter','title','nGroupFilterTitle'], ['nDelSelBtn','text','delSelBtn'], ['nClearSelBtn','text','clearSelBtn'],
   ['wordSelAll','title','selAllTitle'], ['histBtn','title','histTitle'], ['tourBtn','title','tourHelp'], ['tourBtn','aria-label','tourHelp'], ['hdrTourLbl','text','tourHelp'], ['trFab','title','trFab'], ['trFab','aria-label','trFab'], ['lxFab','title','lxFab'], ['lxFab','aria-label','lxFab'], ['topFab','title','toTop'], ['topFab','aria-label','toTop'], ['dialFab','title','fabTools'], ['hdrLangLbl','text','hdrLang'], ['hdrLangVi','text','langNameVi'], ['hdrLangEn','text','langNameEn'], ['hdrHistLbl','text','histTitle'], ['hdrSwitchLbl','text','switchUser'], ['hdrMenuBtn','aria-label','hdrMenuTitle'], ['hdrMenuBtn','title','hdrMenuTitle'], ['dialFab','aria-label','fabTools'], ['lxTitle','text','lxTitle'], ['lxTabForms','text','lxTabForms'], ['lxTabSyn','text','lxTabSyn'], ['lxInForms','placeholder','lxPhForms'], ['lxInSyn','placeholder','lxPhSyn'], ['trTitle','text','trTitle'],
@@ -37,6 +39,7 @@ function applyI18n(){
   $('#langViBtn').textContent = t('langNameVi');
   $('#langEnBtn').textContent = t('langNameEn');
   $$('#langSwitch button').forEach(b => b.classList.toggle('on', b.dataset.lang===LANG));
+  if(typeof applyFormMode === 'function') applyFormMode();
   $$('#durRow .dur-chip').forEach(b => b.textContent = t('durLabel', +b.dataset.min));
   for(const [id, prop, key] of I18N_BINDINGS){
     const el = document.getElementById(id); if(!el) continue;

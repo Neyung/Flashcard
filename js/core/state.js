@@ -12,14 +12,23 @@ function newStats(){
            times:[], avgTime:0 };
 }
 
-function makeWord(word, pos, meaning, sentence, note, kind, saved=false, group=''){
-  return { id:uid(), word:word.trim(), pos:(pos||'').trim(), meaning:(meaning||'').trim(),
+function makeWord(word, pos, meaning, sentence, note, kind, saved=false, group='', spk=null){
+  const w = { id:uid(), word:word.trim(), pos:(pos||'').trim(), meaning:(meaning||'').trim(),
            sentence:(sentence||'').trim(), note:(note||'').trim(),
            kind: kind==='cụm' ? 'cụm' : 'đơn', saved:!!saved,
            group:(group||'').trim(), stats:newStats() };
+  if(spk) w.spk = { t: spk.t === 'topic' ? 'topic' : 'say', outline:(spk.outline||'').trim(), sec: Math.max(0, +spk.sec || 0) };
+  return w;
 }
+/* Loại mục Luyện nói: 'say' = mẫu câu để đọc lại · 'topic' = đề tài để nói tự do */
+const spkType = w => (w.spk && w.spk.t === 'topic') ? 'topic' : 'say';
 const groupsOf = () => [...new Set(words.map(w => w.group).filter(Boolean))]
   .sort((a,b) => a.localeCompare(b, 'vi'));
+
+/* Nhóm "speaking": từ dành cho tab Luyện nói — KHÔNG ôn bằng flashcard nên không tính "đến hạn". */
+const SPEAKING_GROUP = 'Speaking';   // nhãn nhóm hiển thị (chữ hoa); so khớp không phân biệt hoa/thường
+const isSpeakingWord = w => (w.group || '').trim().toLowerCase() === 'speaking';
+const speakingWords = () => words.filter(isSpeakingWord);
 
 /* Parser dùng chung khi nhập file note.
    Mỗi dòng: từ | loại từ | nghĩa | đặt câu | chú thích | đơn/cụm | nhóm

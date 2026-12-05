@@ -2,6 +2,24 @@
    TAB GHI CHÚ
    ═══════════════════════════════════════════════════════════ */
 let formKind = 'đơn';
+let formMode = 'vocab', formSpkType = 'say';   // chế độ nhập: từ vựng / luyện nói; loại mục nói: mẫu câu / đề tài
+function applyFormMode(){
+  const speak = formMode === 'speak', topic = speak && formSpkType === 'topic';
+  const grid = $('#addPanel .form-grid'); if(grid){ grid.classList.toggle('speak-on', speak); grid.classList.toggle('topic-on', topic); }
+  $$('#addPanel .fg-vocab').forEach(el => el.hidden = speak);
+  $$('#addPanel .fg-speak').forEach(el => el.hidden = !speak);
+  $$('#addPanel .fg-topic').forEach(el => el.hidden = !topic);
+  $$('#fMode button').forEach(b => b.classList.toggle('on', b.dataset.mode === formMode));
+  $$('#fSpkType button').forEach(b => b.classList.toggle('on', b.dataset.t === formSpkType));
+  $('#nWordLbl').textContent = t(speak ? (topic ? 'nSpkTopicLbl' : 'nSpkSentLbl') : 'nWordLbl');
+  $('#nMeaningLbl').textContent = t(speak ? 'nSpkMeanLbl' : 'nMeaningLbl');
+  $('#nNoteLbl').textContent = t(speak ? 'nSpkHowLbl' : 'nNoteLbl');
+  $('#fWord').placeholder = speak ? (topic ? t('nSpkTopicPh') : t('nSpkSentPh')) : 'book';
+  $('#fWord').classList.toggle('mono', !topic);
+}
+$('#fMode').addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('button'); if(!b) return; formMode = b.dataset.mode; applyFormMode();
+  if(!$('#addPanel').classList.contains('open')) addPanelSet(true); });
+$('#fSpkType').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; formSpkType = b.dataset.t; applyFormMode(); });
 $('#fKind').addEventListener('click', e=>{
   const b = e.target.closest('button'); if(!b) return;
   formKind = b.dataset.kind;
@@ -17,6 +35,15 @@ $('#fWord').addEventListener('input', e=>{
 
 $('#btnAdd').addEventListener('click', ()=>{
   const word = $('#fWord').value.trim();
+  if(formMode === 'speak'){                      // mục Luyện nói: vào nhóm "speaking", không cần nghĩa
+    if(!word){ toast(t('toastNeedSpk')); return; }
+    const spk = { t: formSpkType, outline: $('#fOutline').value, sec: $('#fSec').value };
+    const kind = word.includes(' ') ? 'cụm' : 'đơn';
+    words.push(makeWord(word, '', $('#fMeaning').value, '', $('#fNote').value, kind, false, SPEAKING_GROUP, spk));
+    save(); renderTable(); renderStats(); clearForm();
+    toast(t('toastAddedSpk'));
+    return;
+  }
   const meaning = $('#fMeaning').value.trim();
   if(!word || !meaning){ toast(t('toastNeedWordMeaning')); return; }
   const dup = words.find(w => w.word.toLowerCase() === word.toLowerCase()
@@ -37,7 +64,7 @@ $('#btnAdd').addEventListener('click', ()=>{
     if(e.key === 'Enter'){ e.preventDefault(); $('#btnAdd').click(); }
   }));
 function clearForm(){
-  ['fWord','fPos','fMeaning','fSentence','fNote','fGroup'].forEach(id=>$('#'+id).value='');
+  ['fWord','fPos','fMeaning','fSentence','fNote','fGroup','fOutline','fSec'].forEach(id=>{ const el=$('#'+id); if(el) el.value=''; });
   $('#fWord').focus();
 }
 $('#btnClear').addEventListener('click', clearForm);
@@ -188,7 +215,30 @@ const wordSel = makeRowSelection({
   },
 });
 
+function spkEditToggle(btn){                           // sửa mục Luyện nói: đổi loại → hiện/ẩn Dàn ý + Thời gian, đổi nhãn câu/đề tài
+  const topic = btn.dataset.t === 'topic', seg = btn.closest('.seg'), grid = btn.closest('.edit-grid');
+  if(seg) seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === btn));
+  if(grid) grid.classList.toggle('topic-on', topic);
+  grid.querySelectorAll('.e-topic').forEach(el => el.hidden = !topic);
+  const wl = grid.querySelector('.spk-e-word'); if(wl && wl.firstChild) wl.firstChild.textContent = t(topic ? 'nSpkTopicLbl' : 'nSpkSentLbl');
+}
 function saveEdit(w){
+  if($('#eSpkType')){                                 // sửa mục Luyện nói — khớp form nhập speaking
+    const word = $('#eWord').value.trim();
+    if(!word){ toast(t('toastNeedSpk')); return; }
+    w.word = word;
+    w.meaning = $('#eMeaning').value.trim();
+    w.note = $('#eNote').value.trim();
+    w.group = SPEAKING_GROUP;
+    const tbtn = $('#eSpkType button.on');
+    w.spk = { t: (tbtn && tbtn.dataset.t) === 'topic' ? 'topic' : 'say',
+              outline: ($('#eOutline') ? $('#eOutline').value : '').trim(),
+              sec: Math.max(0, +($('#eSec') ? $('#eSec').value : 0) || 0) };
+    w.kind = word.includes(' ') ? 'cụm' : 'đơn';
+    save(); editingId = null; renderTable(); renderStats();
+    toast(t('toastUpdated', word));
+    return;
+  }
   const word = $('#eWord').value.trim(), meaning = $('#eMeaning').value.trim();
   if(!word || !meaning){ toast(t('toastWordMeaningEmpty')); return; }
   const wordChanged = word.toLowerCase() !== w.word.toLowerCase(), oldMeaning = w.meaning;
@@ -219,6 +269,7 @@ function dueInfo(w){
   return { days: Math.round((dayStart(due) - dayStart(now())) / DAY), kind: isLimitedToday(w) ? 'skip' : '', due };
 }
 function dueCell(w){
+  if(isSpeakingWord(w)) return `<span class="due-tag speak" title="${esc(t('dueSpeakTitle'))}">${t('dueSpeak')}</span>`;
   const d = dueInfo(w);
   if(d.kind === 'new') return `<span class="due-tag new" title="${esc(t('dueNewTitle'))}">${t('dueNew')}</span>`;
   if(d.kind === 'now') return `<span class="due-tag now">${t('dueNow')}</span>`;
@@ -295,6 +346,25 @@ const kindTagHtml = w => (w.pos || '').trim().toLowerCase() === kindLbl(w.kind) 
   : `<span class="kind-tag ${w.kind==='đơn'?'kind-don':'kind-cum'}">${kindLbl(w.kind)}</span>`;
 function tableRowHtml(w){
     const acc = w.stats.seen ? Math.round(accuracy(w)*100) : null;
+    if(w.id === editingId && isSpeakingWord(w)){
+      const topic = spkType(w) === 'topic';
+      return `<tr class="edit-row" data-id="${w.id}"><td colspan="8">
+        <div class="edit-grid spk-edit ${topic?'topic-on':''}">
+          <label class="spk-e-type-cell">${t('nSpkTypeLbl')}<div class="seg spk-e-type" id="eSpkType">
+            <button type="button" data-act="spkType" data-t="say" class="${topic?'':'on'}">${t('nSpkSay')}</button>
+            <button type="button" data-act="spkType" data-t="topic" class="${topic?'on':''}">${t('nSpkTopic')}</button></div></label>
+          <label class="spk-e-word">${t(topic?'nSpkTopicLbl':'nSpkSentLbl')}<input id="eWord" value="${esc(w.word)}"></label>
+          <label class="spk-e-mean">${t('nSpkMeanLbl')}<input id="eMeaning" value="${esc(w.meaning)}"></label>
+          <label class="e-topic e-outline" ${topic?'':'hidden'}>${t('nOutlineLbl')}<textarea id="eOutline" rows="3">${esc(w.spk && w.spk.outline || '')}</textarea></label>
+          <label class="e-topic e-sec" ${topic?'':'hidden'}>${t('nSecLbl')}<input id="eSec" type="number" min="0" step="5" value="${w.spk && w.spk.sec || 0}"></label>
+          <label class="spk-e-note">${t('nSpkHowLbl')}<input id="eNote" value="${esc(w.note)}"></label>
+          <span class="edit-actions">
+            <button class="btn mint sm" data-act="saveEdit" data-id="${w.id}">${I('check')}${t('save')}</button>
+            <button class="btn ghost sm" data-act="cancelEdit" data-id="${w.id}">${t('cancel')}</button>
+          </span>
+        </div>
+      </td></tr>`;
+    }
     if(w.id === editingId){
       return `<tr class="edit-row" data-id="${w.id}"><td colspan="8">
         <div class="edit-grid">
@@ -394,6 +464,7 @@ $('#wordTbody').addEventListener('click', e=>{
     if(w) preloadWordAudio(w);
   }, {passive:true}));
   const b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.act==='spkType'){ spkEditToggle(b); return; }   // đổi loại mục Luyện nói trong form sửa
   const w = words.find(x=>x.id===b.dataset.id); if(!w) return;
   if(b.dataset.act==='saveEdit'){
     saveEdit(w);

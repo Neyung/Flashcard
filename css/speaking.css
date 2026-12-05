@@ -1,0 +1,63 @@
+/* ═══ TAB LUYỆN NÓI (js/tabs/speaking.js) ═══ */
+.spk-stage{max-width:680px;margin:0 auto}
+.spk-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.spk-title{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:800}
+.spk-title .ic{width:20px;height:20px}
+.spk-filter{flex:0 0 auto;width:auto;gap:3px;border-radius:999px;background:#fff;box-shadow:var(--shadow-sm);padding:3px;border:2px solid var(--ink)}
+.spk-filter button{flex:none;border:none;background:transparent;border-radius:999px;padding:6px 15px;font:800 12.5px 'Manrope',sans-serif;color:var(--ink);transition:background .12s,color .12s}
+.spk-filter button.on{background:var(--ink);color:#fff}
+.spk-filter button:not(.on):hover{background:var(--lemon)}
+.spk-prog{margin-left:auto;font:800 13px 'JetBrains Mono',monospace;color:var(--muted)}
+
+/* Thẻ: dải tiêu đề màu theo loại + thân căn giữa */
+.spk-card{padding:0;overflow:hidden}
+.spk-cardhead{display:flex;align-items:center;gap:10px;padding:11px 18px;border-bottom:var(--bd)}
+.spk-cardhead.say{background:var(--sky)} .spk-cardhead.topic{background:var(--lemon)}
+.spk-badge{display:inline-flex;align-items:center;gap:6px;font:800 12px 'Manrope',sans-serif;text-transform:uppercase;letter-spacing:.05em}
+.spk-badge .ic{width:15px;height:15px}
+.spk-body{padding:22px 20px 20px;text-align:center}
+.spk-hero{margin-bottom:4px}
+.spk-sentence{font:800 25px/1.35 'JetBrains Mono',monospace;word-break:break-word;max-width:100%}
+.spk-topic{font:800 19px/1.35 'Manrope',sans-serif;overflow-wrap:anywhere;text-wrap:balance}
+.spk-mean{font-size:14.5px;font-weight:700;color:#23284ACC;margin-top:8px}
+
+.spk-outline{border:2px dashed #23284A33;border-radius:12px;background:#FFFFFF80;padding:10px 13px;margin:12px auto 0;max-width:460px;text-align:left}
+.spk-outline-h{display:flex;align-items:center;gap:6px;font:800 10.5px 'Manrope',sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:4px}
+.spk-outline-h .ic{width:12px;height:12px}
+.spk-outline-b{font-size:13.5px;font-weight:600;line-height:1.6}
+.spk-card.topic .spk-body{padding:16px 18px 16px}
+.spk-card.topic .spk-hero{margin-bottom:2px}
+.spk-card.topic .spk-controls{margin:14px 0 4px}
+
+.spk-controls{display:flex;align-items:flex-start;justify-content:center;gap:28px;margin:22px 0 6px;flex-wrap:wrap}
+.spk-cbtn{display:flex;flex-direction:column;align-items:center;gap:8px}
+.spk-cbtn > span{font:800 12px 'Manrope',sans-serif;color:var(--muted)}
+.spk-mic,.spk-play{border-radius:50%;border:3px solid var(--ink);box-shadow:var(--shadow);display:grid;place-items:center;
+  cursor:pointer;color:var(--ink);transition:transform .1s,box-shadow .1s}
+.spk-mic{width:72px;height:72px;background:var(--paper)} .spk-mic .ic{width:30px;height:30px}
+.spk-mic.big{width:88px;height:88px} .spk-mic.big .ic{width:38px;height:38px}
+.spk-play{width:72px;height:72px;background:var(--sky)} .spk-play .ic{width:30px;height:30px}
+.spk-mic:hover,.spk-play:hover{transform:translate(-1px,-1px)}
+.spk-mic:active,.spk-play:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.spk-mic:disabled{opacity:.45;cursor:default;transform:none}
+.spk-mic.rec,.spk-play.playing{background:var(--red);color:#fff;animation:tkRec 1.3s ease-in-out infinite}
+
+.spk-timer{margin-left:auto;display:inline-flex;align-items:center;gap:6px;border:2px solid var(--ink);border-radius:999px;
+  padding:4px 12px;background:#fff;font:800 15px 'JetBrains Mono',monospace}
+.spk-timer .ic{width:15px;height:15px}
+.spk-timer.on{background:var(--pink);animation:tkRec 1.3s ease-in-out infinite}
+
+.spk-res{margin-top:10px;display:flex;justify-content:center}
+.spk-res > *{max-width:100%}
+.spk-res .qp-score,.spk-res .qp-said{text-align:left}
+.spk-note{display:inline-flex;gap:8px;align-items:flex-start;margin-top:14px;text-align:left;font-size:13px;font-weight:700;color:#23284ACC;max-width:520px}
+.spk-note .ic{flex:none;width:15px;height:15px;color:#C98A12;margin-top:2px}
+
+.spk-nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
+.spk-nav .btn{font-size:14px}
+
+@media (max-width:560px){
+  .spk-sentence{font-size:20px} .spk-topic{font-size:19px}
+  .spk-controls{gap:20px} .spk-mic.big{width:78px;height:78px}
+  .spk-body{padding:18px 15px 16px}
+}

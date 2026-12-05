@@ -17,7 +17,7 @@ const fcGroupFilter = makeCheckFilter($('#fcGroupSel'), {
 });
 function fcBase(){
   const savedOnly = $('#fcSavedOnly').checked;
-  return words.filter(w => (!savedOnly || w.saved) && fcGroupFilter.ok(wordGroupKey(w)));
+  return words.filter(w => !isSpeakingWord(w) && (!savedOnly || w.saved) && fcGroupFilter.ok(wordGroupKey(w)));   // mục Luyện nói chỉ ở tab Luyện nói
 }
 const fcLevel = makeLevelFilter({ base: fcBase, onChange: () => startFc(), tag: () => $('#fcGroupSel .gsel-lv') });
 function fcPool(){ fcLevel.paint(); return fcBase().filter(fcLevel.ok); }

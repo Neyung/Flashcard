@@ -264,3 +264,38 @@ tbody tr.sel:hover{background:var(--sky)}
 
 /* Chế độ Nói: feedback trung tính (không tính đúng/sai vào tỉ lệ) */
 #tab-quiz .feedback.voice-note{background:var(--sky)}
+
+/* Từ nhóm Speaking: cột "đến hạn" hiện nhãn trung tính (không ôn bằng flashcard) */
+.due-tag.speak{background:var(--lav);border-color:#23284A55;opacity:.9}
+
+/* Chế độ nhập "Luyện nói" trong form Ghi chú: toggle gọn, giữ nguyên layout vocab cũ */
+#addPanel .panel-title .mode-seg{margin-left:auto;margin-right:8px}
+#addPanel .mode-seg{width:-moz-fit-content;width:fit-content;gap:3px;border:2px solid var(--ink);border-radius:999px;overflow:visible;background:#fff;padding:3px;box-shadow:var(--shadow-sm)}
+#addPanel .mode-seg button:not(.on){color:var(--muted)}
+#addPanel .mode-seg button.on,#addPanel #fSpkType button.on{color:#fff}
+#addPanel .mode-seg button{flex:none;border-radius:999px;padding:6px 18px;font-size:12.5px}
+#addPanel #fSpkType{width:-moz-fit-content;width:fit-content;gap:3px;border:2px solid var(--ink);border-radius:999px;overflow:visible;background:#fff;padding:3px}
+#addPanel #fSpkType button{flex:none;border-radius:999px;padding:6px 16px;font-size:12.5px}
+#addPanel .form-grid.speak-on .fg-w,#addPanel .form-grid.speak-on .fg-m,#addPanel .form-grid.speak-on .fg-note{grid-column:1/-1}
+#addPanel .form-grid.speak-on.topic-on .fg-note{grid-column:span 9}   /* Đề tài: Cách nói nằm cạnh Thời gian, hết khoảng trống */
+#addPanel #fOutline{width:100%;resize:vertical;font:500 14px/1.5 'Manrope',system-ui,sans-serif}
+
+/* .fg có display:flex → phải khai báo [hidden] rõ, nếu không field ẩn vẫn hiện (chế độ nhập Luyện nói) */
+#addPanel .fg[hidden]{display:none}
+
+/* Form sửa mục Luyện nói trong bảng (khớp form nhập) */
+.edit-grid.spk-edit label[hidden]{display:none}
+.edit-grid.spk-edit .e-topic textarea{min-height:64px;resize:vertical}
+
+/* Form sửa Luyện nói: nút chọn loại kiểu pill (khớp form nhập), outline khớp */
+.edit-grid .spk-e-type{width:-moz-fit-content;width:fit-content;gap:3px;border:2px solid var(--ink);border-radius:999px;overflow:visible;background:#fff;padding:3px;margin-top:2px}
+.edit-grid .spk-e-type button{flex:none;border:none;background:transparent;border-radius:999px;padding:5px 15px;font:800 12px 'Manrope',sans-serif;color:var(--muted);cursor:pointer}
+.edit-grid .spk-e-type button.on{background:var(--ink);color:#fff}
+.edit-grid.spk-edit #eOutline{font:500 13.5px/1.55 'Manrope',system-ui,sans-serif;min-height:66px;resize:vertical}
+
+/* Form sửa Luyện nói: layout 12 cột riêng (giống form nhập), hết lộn xộn/khoảng trống */
+.edit-grid.spk-edit{grid-template-columns:repeat(12,1fr);align-items:start;gap:12px}
+.edit-grid.spk-edit > label,.edit-grid.spk-edit > .edit-actions{grid-column:1/-1}
+.edit-grid.spk-edit .e-sec{grid-column:span 3}
+.edit-grid.spk-edit.topic-on .spk-e-note{grid-column:span 9}
+.edit-grid.spk-edit .edit-actions{justify-content:flex-start;margin-top:2px}

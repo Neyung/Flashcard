@@ -9,6 +9,7 @@ function activateTab(btn){
   const tab = btn.dataset.tab;
   if(tab!=='flash' && fcQuick) quitQuick(true);   // rời tab giữa chừng → huỷ lượt Ôn nhanh
   if(tab==='quiz'){ fillQuizGroups(); startQuiz(); cbScanStart(); }
+  if(tab==='speak') renderSpeak(); else speakAbort();
   if(tab==='flash'){ fcGroupFilter.fill(); startFc(); }
   if(tab==='notes'){ if(words && !words.length) addPanelSet(true); renderTable(true); cefrClassify(false); }
   if(tab==='focus'){ renderFocus(); renderGarden(); }
@@ -25,6 +26,7 @@ function refreshCurrentView(){
   if(tab==='notes') renderTable();
   else if(tab==='quiz'){ fillQuizGroups(); if(quiz) renderQuiz(); else startQuiz(); cbRender(); }
   else if(tab==='flash'){ fcGroupFilter.fill(); if(fc) renderFc(); else startFc(); }
+  else if(tab==='speak') renderSpeak();
   else if(tab==='tasks') renderTasks();
   else if(tab==='focus'){ renderFocus(); renderGarden(); }
   else if(tab==='topic') renderTopic(true);
@@ -61,7 +63,7 @@ $('#langSwitch').addEventListener('click', e=>{
 });
 
 function renderStats(){
-  const due = words.filter(w => w.stats.seen > 0 && w.stats.due <= now()).length;
+  const due = words.filter(w => w.stats.seen > 0 && w.stats.due <= now() && !isSpeakingWord(w)).length;
   $('#stTotal').textContent = words.length;
   $('#stSaved').textContent = words.filter(w => w.saved).length;
   $('#stDue').textContent = due;

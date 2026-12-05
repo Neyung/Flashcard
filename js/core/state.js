@@ -30,6 +30,12 @@ const SPEAKING_GROUP = 'Speaking';   // nhãn nhóm hiển thị (chữ hoa); so
 const isSpeakingWord = w => (w.group || '').trim().toLowerCase() === 'speaking';
 const speakingWords = () => words.filter(isSpeakingWord);
 
+/* Lịch sử luyện nói của một mục — mảng bản ghi { at, sc?, wc? }:
+     • sc = điểm phát âm (mẫu câu) · wc = số từ nói được (đề tài) · at = mốc thời gian.
+   Dùng để xem tiến bộ; giữ tối đa 60 lần gần nhất. */
+function spkLog(w){ if(!w || !w.spk) return []; if(!Array.isArray(w.spk.log)) w.spk.log = []; return w.spk.log; }
+function spkLogAdd(w, rec){ if(!w || !w.spk) return; const l = spkLog(w); l.push(Object.assign({ at: now() }, rec)); if(l.length > 60) w.spk.log = l.slice(-60); }
+
 /* Parser dùng chung khi nhập file note.
    Mỗi dòng: từ | loại từ | nghĩa | đặt câu | chú thích | đơn/cụm | nhóm
    Dòng tiêu đề dạng "# ── Tên nhóm ──" sẽ gán nhóm cho các dòng bên dưới */

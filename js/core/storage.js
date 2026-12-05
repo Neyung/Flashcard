@@ -122,4 +122,5 @@ function normalizeWord(w){
   if(typeof w.ipa   !== 'string') w.ipa   = '';
   if(typeof w.audio !== 'string') w.audio = '';
   if(w.cefr && (typeof w.cefr !== 'object' || !(w.cefr.lv === '' || CEFR.includes(w.cefr.lv)))) delete w.cefr;
+  if(w.spk && typeof w.spk === 'object' && !Array.isArray(w.spk.log)) w.spk.log = [];   // lịch sử luyện nói (Firebase lược bỏ mảng rỗng)
 }

@@ -396,7 +396,9 @@ function tableRowHtml(w){
           <span class="wtags">${w.pos?`<span class="pos-tag">${esc(w.pos)}</span>`:''}${kindTagHtml(w)}</span></div>
       </div></td>
       <td class="c-mean"><div class="m-main">${esc(w.meaning)}</div>${w.sentence ? `<div class="m-ex">${highlightHtml(w)}</div>` : ''}${w.note ? `<div class="m-note">${I('pin')}<span>${esc(w.note)}</span></div>` : ''}${w.memo ? `<div class="m-note m-memo">${I('edit')}<span>${esc(w.memo)}</span></div>` : ''}</td>
-      <td class="c-acc">${acc===null
+      <td class="c-acc">${isSpeakingWord(w)
+            ? `<span class="spk-reps" title="${esc(t('spkRepsTitle'))}">${I('mic')}<b>${(w.spk && Array.isArray(w.spk.log)) ? w.spk.log.length : 0}</b><small>${t('spkRepsUnit')}</small></span>`
+            : acc===null
             ? '<span class="muted">—</span>'
             : `<span class="acc" title="${esc(t('accTitle', w.stats.correct, w.stats.seen))}"><span class="acc-bar"><span class="acc-fill ${acc < 50 ? 'lo' : acc < 80 ? 'mid' : ''}" style="width:${acc}%"></span></span><b>${acc}%</b></span>`}
       </td>

@@ -9,7 +9,7 @@
    ═══════════════════════════════════════════════════════════ */
 let spk = null;   // { idx, filter, phase, result, url, live, err, left, timer }
 
-function speakReset(){ spk = { idx: 0, filter: 'all', phase: 'idle', result: null, url: '', live: '', err: '', left: 0, timer: null }; }
+function speakReset(){ spk = { idx: 0, filter: 'all', phase: 'idle', result: null, url: '', live: '', err: '', left: 0, timer: null, showHist: false }; }
 function speakList(){ const f = spk ? spk.filter : 'all'; return speakingWords().filter(w => f === 'all' || spkType(w) === f); }
 function speakCur(){ const l = speakList(); if(!l.length) return null; if(spk.idx >= l.length) spk.idx = l.length - 1; if(spk.idx < 0) spk.idx = 0; return l[spk.idx]; }
 
@@ -22,7 +22,7 @@ function speakGo(d){                         // chuyển mục, reset trạng th
   speakAbort();
   const l = speakList(); if(!l.length) return;
   spk.idx = (spk.idx + d + l.length) % l.length;
-  spk.phase = 'idle'; spk.result = null; spk.url = ''; spk.live = ''; spk.err = '';
+  spk.phase = 'idle'; spk.result = null; spk.url = ''; spk.live = ''; spk.err = ''; spk.showHist = false;
   renderSpeak();
 }
 
@@ -86,6 +86,7 @@ function spkSayCard(w){
         </div>
         <div class="spk-res">${res}</div>
         ${w.note?`<div class="spk-note">${I('bulb')}<span>${esc(w.note)}</span></div>`:''}
+        ${spkProgressHtml(w)}
       </div>
     </div>`;
 }
@@ -117,8 +118,44 @@ function spkTopicCard(w){
         </div>
         <div class="spk-res">${noMic?`<div class="qp-note bad">${I('x')}<span>${t('tkPrErr_unsupported')}</span></div>`:live}</div>
         ${w.note?`<div class="spk-note">${I('bulb')}<span>${esc(w.note)}</span></div>`:''}
+        ${spkProgressHtml(w)}
       </div>
     </div>`;
+}
+
+/* ── Bảng tiến bộ: tóm tắt + biểu đồ cột nhỏ, bấm để mở lịch sử chi tiết ── */
+function spkDate(ts){ const d = new Date(ts); return d.getDate() + '/' + (d.getMonth() + 1); }
+function spkProgressHtml(w){
+  const topic = spkType(w) === 'topic', log = spkLog(w), n = log.length;
+  if(!n) return `<div class="spk-prog-box empty">${I('spark')}<span>${t('spkNoHist')}</span></div>`;
+  const vals = log.map(r => topic ? (r.wc || 0) : (r.sc || 0));
+  const best = Math.max.apply(null, vals);
+  const recent = vals.slice(-14), mx = Math.max.apply(null, [1].concat(recent));
+  const bars = recent.map(v => {
+    const h = Math.max(14, Math.round(v / mx * 100));
+    const cls = topic ? '' : (v > PRON_SENT_PASS ? 'ok' : v >= 50 ? 'mid' : 'lo');
+    return `<span class="spk-spark-b ${cls}" style="height:${h}%" title="${v}"></span>`;
+  }).join('');
+  const sum = [`<b>${n}</b> ${t('spkRepsUnit')}`, topic ? t('spkBestWords', best) : t('spkBestScore', best), t('spkLastAt', spkDate(log[n-1].at))];
+  return `<div class="spk-prog-box">
+      <button class="spk-prog-head ${spk.showHist?'open':''}" data-spk="hist" aria-expanded="${spk.showHist}">
+        <span class="spk-prog-sum">${sum.join(' · ')}</span>
+        <span class="spk-spark">${bars}</span>
+        <svg class="ic spk-prog-chev" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></svg>
+      </button>
+      ${spk.showHist ? spkHistListHtml(w) : ''}
+    </div>`;
+}
+function spkHistListHtml(w){
+  const topic = spkType(w) === 'topic', log = spkLog(w).slice().reverse();
+  const rows = log.slice(0, 40).map(r => {
+    const d = new Date(r.at);
+    const dstr = `${d.getDate()}/${d.getMonth()+1} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+    const v = topic ? `<b>${t('spkHistWords', r.wc || 0)}</b>`
+      : `<b class="${(r.sc||0) > PRON_SENT_PASS ? 'ok' : (r.sc||0) >= 50 ? 'mid' : 'lo'}">${r.sc || 0}</b>`;
+    return `<div class="spk-hist-row"><span class="spk-hist-d">${dstr}</span><span class="spk-hist-v">${v}</span></div>`;
+  }).join('');
+  return `<div class="spk-hist"><div class="spk-hist-h">${t('spkHistTitle')}</div>${rows}</div>`;
 }
 
 const fmtSec = s => { s = Math.max(0, Math.round(s)); const m = Math.floor(s/60), r = s%60; return m ? `${m}:${String(r).padStart(2,'0')}` : `${r}s`; };
@@ -147,6 +184,7 @@ function spkRecSay(){
     try{ localStorage.setItem('soTuMicOK','1'); }catch(e){}
     spk.phase = 'analyzing'; renderSpeak();
     spk.result = scoreSentence(w.word, res.alts); spk.err=''; spk.phase='idle';
+    spkLogAdd(w, { sc: spk.result.score }); save();   // lưu điểm lần luyện để xem tiến bộ
     renderSpeak();
   });
 }
@@ -179,14 +217,16 @@ function spkRecTopic(){
     spk.phase = 'idle';
     if(!text){ spk.err = res.error||'nospeech'; renderSpeak(); return; }
     try{ localStorage.setItem('soTuMicOK','1'); }catch(e){}
-    spk.live = text; spk.err=''; renderSpeak();
+    spk.live = text; spk.err='';
+    spkLogAdd(w, { wc: text.split(/\s+/).filter(Boolean).length }); save();   // lưu số từ nói được
+    renderSpeak();
   });
 }
 
 document.addEventListener('click', e => {
   if(e.target.closest('#spkFilter')){
     const b = e.target.closest('[data-f]'); if(!b) return;
-    speakAbort(); spk.filter = b.dataset.f; spk.idx = 0; spk.phase='idle'; spk.result=null; spk.live=''; spk.err=''; renderSpeak(); return;
+    speakAbort(); spk.filter = b.dataset.f; spk.idx = 0; spk.phase='idle'; spk.result=null; spk.live=''; spk.err=''; spk.showHist=false; renderSpeak(); return;
   }
   const a = e.target.closest('#tab-speak [data-spk]'); if(a){
     const k = a.dataset.spk;
@@ -194,6 +234,7 @@ document.addEventListener('click', e => {
     else if(k==='rec') spkRecSay();
     else if(k==='talkRec') spkRecTopic();
     else if(k==='stop') recStop();
+    else if(k==='hist'){ spk.showHist = !spk.showHist; renderSpeak(); }
     else if(k==='play'){ if(spk.url){ stopSpeech(); new Audio(spk.url).play().catch(()=>{}); } }
     return;
   }

@@ -56,6 +56,32 @@
 .spk-nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
 .spk-nav .btn{font-size:14px}
 
+/* ── Tiến bộ: tóm tắt + cột nhỏ, mở ra lịch sử ── */
+.spk-prog-box{margin-top:16px;border-top:2px dashed #23284A22;padding-top:12px;text-align:left}
+.spk-prog-box.empty{display:flex;align-items:center;justify-content:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.spk-prog-box.empty .ic{width:15px;height:15px}
+.spk-prog-head{display:flex;align-items:center;gap:12px;width:100%;border:none;background:transparent;padding:4px 2px;cursor:pointer;text-align:left}
+.spk-prog-head:hover{color:var(--ink)}
+.spk-prog-sum{flex:1 1 auto;min-width:0;font:700 12.5px 'Manrope',sans-serif;color:#23284ACC}
+.spk-prog-sum b{font-weight:800;color:var(--ink)}
+.spk-spark{flex:0 0 auto;display:flex;align-items:flex-end;gap:2px;height:26px}
+.spk-spark-b{width:5px;min-height:3px;border-radius:2px 2px 0 0;background:var(--lav)}
+.spk-spark-b.ok{background:var(--green)} .spk-spark-b.mid{background:var(--lemon)} .spk-spark-b.lo{background:var(--red)}
+.spk-prog-chev{flex:0 0 auto;width:16px;height:16px;color:var(--muted);transition:transform .2s}
+.spk-prog-head.open .spk-prog-chev{transform:rotate(180deg)}
+.spk-hist{margin-top:8px;border:2px solid var(--ink);border-radius:12px;background:#fff;overflow:hidden}
+.spk-hist-h{font:800 10.5px 'Manrope',sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:8px 13px;border-bottom:2px solid #23284A1A}
+.spk-hist-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 13px;font-size:13px;font-weight:700}
+.spk-hist-row:nth-child(even){background:#23284A08}
+.spk-hist-d{color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:12px}
+.spk-hist-v b{font-family:'JetBrains Mono',monospace}
+.spk-hist-v b.ok{color:var(--green)} .spk-hist-v b.mid{color:#C98A12} .spk-hist-v b.lo{color:var(--red)}
+
+/* Sổ từ: dòng Luyện nói hiện số lần luyện thay cho tỉ lệ chính xác */
+#wordTbody .spk-reps{display:inline-flex;align-items:center;gap:4px;font-weight:800;color:var(--ink)}
+#wordTbody .spk-reps .ic{width:14px;height:14px;color:var(--muted)}
+#wordTbody .spk-reps small{font-weight:700;color:var(--muted);font-size:11px}
+
 @media (max-width:560px){
   .spk-sentence{font-size:20px} .spk-topic{font-size:19px}
   .spk-controls{gap:20px} .spk-mic.big{width:78px;height:78px}

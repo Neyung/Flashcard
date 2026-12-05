@@ -54,8 +54,9 @@ function closeMini(byApp){ if(mini){ mini.byApp = !!byApp; mini.win.close(); } }
 function miniNext(speak){
   if(!mini) return;
   if(!currentUser){ closeMini(true); return; }
-  const pool = words.filter(w => w.id !== mini.lastId);
-  const w = pickWordLimited(pool.length ? pool : words);
+  const base = words.filter(w => !isSpeakingWord(w));   // không ôn từ nhóm Speaking trong cửa sổ nhỏ
+  const pool = base.filter(w => w.id !== mini.lastId);
+  const w = pickWordLimited(pool.length ? pool : base);
   if(!w){ mini.fc = null; mini.root.innerHTML = `${miniTop(null)}<div class="mn-empty">${t('miniAllSkipped')}</div>`; return; }
   mini.lastId = w.id;
   preloadWordAudio(w);

@@ -67,13 +67,14 @@ try {
 let state = {};
 if (fm.fileExists(cachePath)) { try { state = JSON.parse(fm.readString(cachePath)); } catch (e) {} }
 if (Array.isArray(words)) {
-  state.words = words.map(w => ({ word: w.word, meaning: w.meaning, saved: !!w.saved, limitDay: w.limitDay, stats: w.stats }));
+  state.words = words.map(w => ({ word: w.word, meaning: w.meaning, saved: !!w.saved, limitDay: w.limitDay, group: w.group, stats: w.stats }));
   fm.writeString(cachePath, JSON.stringify(state));
 }
 words = state.words || [];
 
 const base = { seen: 0, correct: 0, streak: 0, lapses: 0, due: now, avgTime: 0 };
-const list = words.filter(w => w && w.word && w.limitDay !== todayKey())
+const isSpeaking = w => (w.group || '').trim().toLowerCase() === 'speaking';   // từ nhóm Speaking: luyện nói, không hiện ở widget ôn nhanh
+const list = words.filter(w => w && w.word && !isSpeaking(w) && w.limitDay !== todayKey())
   .map(w => Object.assign(w, { stats: Object.assign({}, base, w.stats || {}) }))
   .map(w => ({ w, p: priorityScore(w) * (w.saved ? STAR_BOOST : 1) }))
   .sort((a, b) => b.p - a.p).slice(0, N).map(x => x.w);

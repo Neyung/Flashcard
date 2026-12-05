@@ -10,7 +10,7 @@ const QR_N = 10;
 let fcQuick = null;   // {list, i, ok, done}
 
 function quickList(){
-  return words.filter(w => !isLimitedToday(w))
+  return words.filter(w => !isSpeakingWord(w) && !isLimitedToday(w))   // từ nhóm Speaking không ôn kiểu flashcard
     .map(w => ({ w, p: priorityScore(w) * (w.saved ? STAR_BOOST : 1) }))
     .sort((a, b) => b.p - a.p)
     .slice(0, QR_N).map(x => x.w);

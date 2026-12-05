@@ -3,6 +3,9 @@
    ═══════════════════════════════════════════════════════════ */
 function activateTab(btn){
   if(!btn) return;
+  if(btn.dataset.tab==='topic' && matchMedia('(max-width:640px)').matches){   // Đề tài ẩn trên điện thoại → về Nhiệm vụ
+    const home = $('.tab-btn[data-tab="tasks"]'); if(home && home!==btn){ activateTab(home); return; }
+  }
   $$('.tab-btn').forEach(x=>x.classList.toggle('active', x===btn));
   $$('.tab-page').forEach(p=>p.classList.toggle('active', p.id==='tab-'+btn.dataset.tab));
   queueInfoLayout();

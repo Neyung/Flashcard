@@ -40,13 +40,15 @@
   .logo h1{font-size:20px}
   .head-seg button{padding:9px 10px}
   /* Thanh tab cố định ở đáy màn hình: biểu tượng + nhãn ngắn, vừa tầm ngón cái */
-  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:85;margin:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;
-    padding:6px max(6px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:85;margin:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;
+    padding:6px max(4px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left));
     background:var(--paper);border-top:var(--bd);box-shadow:0 -4px 14px #23284A14;overflow:visible;transition:transform .2s ease}
+  /* Tab "Đề tài" cần AI trên máy (Gemini Nano) → không chạy trên điện thoại, ẩn khỏi thanh tab */
+  .tabs .tab-btn[data-tab="topic"]{display:none}
   .tab-btn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;
-    min-height:52px;padding:6px 2px;border:none;border-radius:12px;box-shadow:none;background:transparent;font-size:10.5px;letter-spacing:-.1px}
+    min-height:52px;padding:6px 1px;border:none;border-radius:12px;box-shadow:none;background:transparent;font-size:10px;letter-spacing:-.2px}
   .tab-btn .ic{width:21px;height:21px;margin:0}
-  .tab-btn .tlabel{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .tab-btn .tlabel{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .tab-btn:hover,.tab-btn:active{transform:none;box-shadow:none}
   .tab-btn.active{background:var(--ink);color:#fff}
   .tab-btn .tab-badge{position:absolute;top:2px;left:calc(50% + 5px);margin:0;min-width:18px;height:17px;padding:0 4px;font-size:9.5px;border-width:1.5px}

@@ -54,8 +54,9 @@ function applyI18n(){
   $('#nListInfo').innerHTML = tkInfo([t('nFormatNote')]);
   $('#gardenInfo').innerHTML = tkInfo([t('gardenInfo')]);
   $('#quizInfo').innerHTML = tkInfo([t('qTilesHelp')]);
-  $('#trInfo').innerHTML = tkInfo([t('trTip'), t('trNote')]);
+  $('#trInfo').innerHTML = tkInfo([t('trTip'), t('slInfo', typeof kbdAlt === 'function' ? kbdAlt : k => 'Alt+' + k), t('trNote')]);
   $('#lxInfo').innerHTML = tkInfo([t('lxSubForms'), t('lxSubSyn'), t('lxTip'), t('lxNote')]);
   if(window.lxReady){ lxRender('forms'); lxRender('syn'); }
+  if(typeof slHints === 'function') slHints();
   if(typeof renderStats === 'function' && words) renderStats();
 }

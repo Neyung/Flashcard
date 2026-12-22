@@ -7,7 +7,7 @@
       - Phần phụ (chữ nhỏ): dạng từ phổ biến nhất mỗi từ loại, ≈ đồng nghĩa, ≠ trái nghĩa — không có thì ẩn.
       - Bóng đèn trên bong bóng / bảng Dịch nhanh để tắt / bật tính năng.
       Không làm phiền: bỏ qua chữ trong ô nhập, chữ tiếng Việt / câu dài, lúc đang hướng dẫn,
-      và KHÔNG tra trong câu hỏi Luyện gõ / Flashcard chưa trả lời (tránh lộ đáp án).
+      và KHÔNG tra chính đáp án (từ đang hỏi, dạng chia, phương án) khi Luyện gõ / Flashcard chưa trả lời.
       Tự đóng khi bấm ra ngoài, cuộn trang, Esc, hoặc bỏ chọn.
    2) Phím tắt (không trùng phím của trình duyệt — ⌘/Ctrl+T, W, S đã bị trình duyệt giữ:
       mở tab, ĐÓNG tab, lưu trang): ⌥/Alt+T Dịch nhanh · ⌥/Alt+W Dạng từ · ⌥/Alt+S Đồng nghĩa.
@@ -40,9 +40,29 @@ function slAllowed(sel){
   if(!q || q.length > 40 || q.split(' ').length > 4 || !/^[A-Za-z][A-Za-z'’\- ]*$/.test(q)) return '';   // chỉ từ / cụm tiếng Anh ngắn
   const node = sel.anchorNode && (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement);
   if(!node || node.closest('input, textarea, [contenteditable], .sl-pop, .tr-panel, .tour-layer, #loginOverlay')) return '';
-  if(node.closest('#quizArea') && quiz && !quiz.graded) return '';        // đang hỏi → không lộ đáp án
-  if(node.closest('#fcArea') && fc && !fc.answered) return '';
+  if(slSpoiler(q, node)) return '';
   return q;
+}
+/* Chống lộ đáp án — chỉ chặn đúng phần là đáp án, các từ khác (vd trong câu ví dụ) vẫn tra được:
+   - Luyện gõ chưa chấm: chặn từ / cụm đang hỏi, dạng chia của nó và từ chính trong cụm
+   - Flashcard chưa trả lời: như trên + chặn chữ của các phương án (chiều Nghĩa → Từ phương án là từ tiếng Anh) */
+const SL_SMALL = new Set('a an the of to in on at for by with up out off and or be do get'.split(' '));
+function slIsAnswer(q, w){
+  if(!w || !w.word) return false;
+  const ql = q.toLowerCase(), ans = w.word.trim().toLowerCase();
+  if(ql === ans || ql.includes(ans) || slBookWord(q) === w) return true;
+  const toks = ans.split(/\s+/).filter(x => x.length > 2 && !SL_SMALL.has(x));
+  const qt = ql.split(/\s+/);
+  return toks.some(x => qt.some(y => y === x || (toks.length === 1 ? false : wordForms(x).has(y))))
+    || (toks.length === 1 && qt.some(y => wordForms(toks[0]).has(y)));
+}
+function slSpoiler(q, node){
+  if(node.closest('#quizArea') && quiz && !quiz.graded && slIsAnswer(q, quiz.w)) return true;
+  if(node.closest('#fcArea') && fc && !fc.answered){
+    if(slIsAnswer(q, fc.w)) return true;
+    if(node.closest('#fcOpts')) return true;
+  }
+  return false;
 }
 function slCheck(){
   const sel = window.getSelection && window.getSelection();
